@@ -20,7 +20,7 @@ function lineaMayor($a, $b){
 }
 
 function existeLineaConRecursos($lineasDeProduccion, $cantidad){
-    for($i=0;$i<$lineasDeProduccion.length;$i++){
+    for($i=0;$i<sizeof($lineasDeProduccion);$i++){
         if($lineasDeProduccion[$i]==$cantidad){
             return true;
         }
@@ -29,21 +29,21 @@ function existeLineaConRecursos($lineasDeProduccion, $cantidad){
 
 function lineaMaxima($lineasDeProduccion){
     $mayor=0;
-    for($i=0; $i<$lineasDeProduccion.length-1; $i++){
-        $mayor=lineaMayor($lineasDeProduccion[i], $lineasDeProduccion[i+1]);
+    for($i=0; $i<sizeof($lineasDeProduccion)-1; $i++){
+        $mayor=lineaMayor($lineasDeProduccion[$i], $lineasDeProduccion[$i+1]);
     }
     return $mayor;
 }
 
 function totalDeRecursos($lineasDeProduccion){
     $suma=0;
-    for($i=0; $i<$lineasDeProduccion.length-1; $i++){
-        $suma+=$lineasDeProduccion[i];
+    for($i=0; $i<sizeof($lineasDeProduccion)-1; $i++){
+        $suma+=$lineasDeProduccion[$i];
     }
     return $suma;
 }
 
-function produccionEnParalelo(int $cantidad, int $lineasDeProduccion){
+function produccionEnParaleloHOF(int $cantidad, int $lineasDeProduccion){
     $multi=0;
     for($i=0; $i<$lineasDeProduccion; $i++){
         $multi=sumarRecursos($cantidad, $multi);
@@ -51,17 +51,31 @@ function produccionEnParalelo(int $cantidad, int $lineasDeProduccion){
     return $multi;
 }
 
-function produccionReplicada(int $base, int $nivel){
+function produccionReplicadaHOF(int $base, int $nivel){
     $poten=1;
     for($i=0; $i<$nivel; $i++){
-        $poten=produccionEnParalelo($base, $poten);
+        $poten=produccionEnParaleloHOF($base, $poten);
     }
     return $poten;
 }
 
-function lineasEnCrecimiento(int $lineasDeProduccion){
-    $lineasEnCrecimiento = 0;
+function lineasEnCrecimiento($lineasDeProduccion){
+    $lineasCrecimiento[0]=$lineasDeProduccion[0];
+    $j=0;
+    for($i=0; $i<sizeof($lineasDeProduccion)-1; $i++){
+        if(tieneMasRecursos($lineasDeProduccion[$i+1], $lineasCrecimiento[$j])){
+            $lineasCrecimiento[$j+1]=$lineasDeProduccion[$i+1];
+            $j++;
+        }
+    }
+    return $lineasCrecimiento;
 }
-$pepe=produccionReplicada(28,4);
+
+function procesarEnCadena(int $x, int $ciclos, callable $proceso, int $valorInicial){
+    $x=$proceso($valorInicial, $ciclos);
+    return $x;
+}
+#$pepe=lineasEnCrecimiento([1,2,4,1,6,2,5,9,10]);
+$pepe=procesarEnCadena(2,4,'produccionEnParaleloHOF',4);
 echo $pepe;
 ?>
